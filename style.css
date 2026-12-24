@@ -113,3 +113,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 #setHere .inline { margin-left: 0; }
 #fresh { margin-top: 8px; }
 #cover a, .sheet a { color: inherit; text-underline-offset: 3px; }
+button.link { background: none; border: 0; padding: 8px; margin-top: 6px; min-height: 40px; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+#stateText ul { list-style: none; padding: 0; margin: 0; }
+#stateText li { position: relative; padding-left: 22px; }
+#stateText li::before { content: ""; position: absolute; left: 3px; top: .42em; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; border: 2px solid var(--ink); }
+#stateText .works li::before { background: var(--ink); }
+#stateText .maybe li::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }

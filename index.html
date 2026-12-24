@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=2059394692">
+<link rel="stylesheet" href="style.css?v=1349136011">
 </head>
 <body class="wide">
 <canvas id="board" aria-hidden="true"></canvas>
@@ -41,6 +41,7 @@
     <button type="button" id="on" disabled>Loading</button>
     <p class="small" id="note">Turn your sound up. Headphones are best on a phone.</p>
     <p class="small">An independent project, not made or endorsed by Bastl Instruments.</p>
+    <button type="button" class="link" data-status hidden>What works so far</button>
   </div>
 </div>
 
@@ -49,6 +50,7 @@
     <button type="button" class="close">Done</button>
     <h2>Settings</h2>
     <button type="button" id="menuHelp">How to play</button>
+    <button type="button" data-status hidden>What works so far</button>
     <div id="setHere"></div>
     <h3>Colours</h3>
     <div id="schemes"></div>
@@ -91,6 +93,7 @@
       <dt>PAGE + UP or DOWN</dt><dd>Change the bank of presets.</dd>
       <dt>PAGE + REC</dt><dd>Save the preset.</dd>
       <dt>FN + number</dt><dd>Switches: tuned, legato, repeat, sync, random shift. 6 randomizes the sound.</dd>
+      <dt>FN + shift speed</dt><dd>Skip silence, on the grains page: with random shift on, the higher it is, the more often a grain passes over the silent parts of a sample.</dd>
       <dt>REC, number, REC</dt><dd>Record with the microphone. REC again stops.</dd>
       <dt>HOLD + REC</dt><dd>Record what Macrogranny itself is playing.</dd>
     </dl>
@@ -101,7 +104,14 @@
     </div>
   </div>
 </section>
+<section class="sheet" id="state" hidden aria-label="What works so far">
+  <div class="page">
+    <button type="button" class="close">Done</button>
+    <h2>What works so far</h2>
+    <div id="stateText"></div>
+  </div>
+</section>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=2059394692"></script>
+<script type="module" src="app.js?v=1349136011"></script>
 </body>
 </html>

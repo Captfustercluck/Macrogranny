@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=2059394692';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=2059394692';
+import { start } from './wasm.js?v=1349136011';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=1349136011';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -553,7 +553,7 @@ function makeSchemes() {
     b.onclick = () => { keep.set('scheme', s.name); useScheme(i); };
   });
 }
-const sheetOpen = () => !$('menu').hidden || !$('help').hidden;
+const SHEETS = ['menu', 'help', 'state'], sheetOpen = () => SHEETS.some((s) => !$(s).hidden);
 function showSheet(id, on) {
   releaseAll();
   $(id).hidden = !on;
@@ -567,7 +567,37 @@ for (const s of document.querySelectorAll('.sheet')) {
   s.querySelector('.close').onclick = () => showSheet(s.id, false);
   s.addEventListener('click', (e) => { if (e.target === s) showSheet(s.id, false); });
 }
-addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const id of ['menu', 'help']) if (!$(id).hidden) showSheet(id, false); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const id of SHEETS) if (!$(id).hidden) showSheet(id, false); });
+
+// The list of what works: status.md beside the page, which can be edited on GitHub. Lines
+// with "## " are headings, with "- " points, others plain text. Without the file, no button.
+async function readStatus() {
+  const r = await fetch('status.md', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('status.md: ' + r.status);
+  const all = document.createDocumentFragment(), marks = [[/^not|untested/i, 'maybe'], [/^planned|^later/i, 'later'], [/./, 'works']];
+  let into = all, list = null;
+  for (const line of (await r.text()).split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) { list = null; continue; }
+    if (t.startsWith('#')) {
+      const title = t.replace(/^#+\s*/, '');
+      into = el('section', marks.find(([is]) => is.test(title))[1], all);
+      el('h3', '', into).textContent = title;
+      list = null;
+    } else if (/^[-*]\s/.test(t)) {
+      list ||= el('ul', '', into);
+      el('li', '', list).textContent = t.slice(2).trim();
+    } else el('p', /^updated/i.test(t) ? 'small' : '', into).textContent = t;
+  }
+  $('stateText').replaceChildren(all);
+  for (const b of document.querySelectorAll('[data-status]')) b.hidden = false;
+}
+for (const b of document.querySelectorAll('[data-status]')) b.onclick = () => {
+  if (!$('menu').hidden) showSheet('menu', false);
+  showSheet('state', true);
+  readStatus().catch(() => { /* the one it has stays */ });
+};
+readStatus().catch(() => {});
 $('scale').onchange = () => { send({ scale: +$('scale').value }); $('scale').blur(); };
 
 // Everything made here as a zip, in the folders of ~/Music/Macrogranny on a computer.
@@ -673,7 +703,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=2059394692');
+  await context.audioWorklet.addModule('worklet.js?v=1349136011');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -693,8 +723,8 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=2059394692').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=2059394692').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=1349136011').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=1349136011').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));
