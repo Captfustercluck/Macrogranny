@@ -9,10 +9,11 @@ Updated 24 December 2026
 - 60 presets, and saving your own in the browser
 - Resampling: recording what Macrogranny is playing
 - This page in Chrome on a computer
+- This page on an iPhone, in Brave and from the Home Screen
 - The Mac app, and the VST3 plug-in in Bitwig
 
 ## Not tested yet
-- iPhone, iPad and Android
+- iPad and Android
 - Safari and Firefox on a computer
 - Recording with a real microphone on this page
 - MIDI keyboards on this page
