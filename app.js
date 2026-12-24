@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=510972896';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=510972896';
+import { start } from './wasm.js?v=3415050077';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=3415050077';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -267,9 +267,10 @@ function drawKnob(v, at, used, lit) {
 
 // A mixing desk's fader in dB, as on the app; the lowest setting is silence.
 const faders = {};
-function makeFader(name, most, first) {
-  const e = el('div', 'fader', $('desk')), title = el('span', '', e), canvas = el('canvas', '', el('div', 'track', e)), text = el('span', '', e), LEAST = -40;
-  const skew = Math.log(0.5) / Math.log((-12 - LEAST) / (most - LEAST)), f = { value: keep.get(name, first) };
+// `middle`: the dB half-way up. The bottom, `LEAST`, is off.
+function makeFader(name, first, LEAST, middle, most) {
+  const e = el('div', 'fader', $('desk')), title = el('span', '', e), canvas = el('canvas', '', el('div', 'track', e)), text = el('span', '', e);
+  const skew = Math.log(0.5) / Math.log((middle - LEAST) / (most - LEAST)), f = { value: Math.max(LEAST, keep.get(name, first)) };
   const place = (dB) => ((dB - LEAST) / (most - LEAST)) ** skew, back = (p) => LEAST + (most - LEAST) * Math.min(1, Math.max(0, p)) ** (1 / skew);
   title.textContent = name.toUpperCase();
   f.gain = () => f.value <= LEAST ? 0 : 10 ** (f.value / 20);
@@ -282,8 +283,8 @@ function makeFader(name, most, first) {
     g.font = 'bold 11px system-ui, sans-serif';
     g.textAlign = 'right';
     g.textBaseline = 'middle';
-    for (const dB of [12, 6, 0, -6, -12, -20, -30, -40]) {
-      if (dB > most) continue;
+    for (const dB of [24, 18, 12, 6, 0, -6, -12, -20, -30, -40]) {
+      if (dB > most || dB < LEAST) continue;
       const y = bottom - place(dB) * (bottom - top);
       g.fillStyle = css(print, dB ? 0.7 : 1);
       g.fillRect(middle - 20, y - 0.75, 15, 1.5);
@@ -500,6 +501,8 @@ async function connectMidi() {
   } catch { $('midiNote').textContent = 'The browser did not allow MIDI.'; }
 }
 $('midiOn').onclick = connectMidi;
+$('tape').checked = keep.get('tape', false);
+$('tape').onchange = () => { keep.set('tape', $('tape').checked); send({ tape: $('tape').checked }); $('tape').blur(); };
 $('channel').append(new Option('All', -1), ...Array.from({ length: 16 }, (_, i) => new Option(i + 1, i)));
 $('channel').value = keep.get('channel', -1);
 $('channel').onchange = () => { keep.set('channel', +$('channel').value); send({ channel: +$('channel').value }); };
@@ -698,7 +701,7 @@ function startSet(wasm, open) {
   sent = -1;
   sendButtons();
   sendLevels();
-  send({ channel: +$('channel').value });
+  send({ channel: +$('channel').value, tape: $('tape').checked });
 }
 
 // Another set, at the same bank and preset number.
@@ -718,7 +721,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=510972896');
+  await context.audioWorklet.addModule('worklet.js?v=3415050077');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -729,8 +732,8 @@ async function load() {
   for (const b of BIG) makeButton(b, $('bigs'), true);
   for (const b of [REC, PAGE, FN, HOLD, DOWN, UP]) makeButton(b, $('functions'), false);
   for (let k = 0; k < 4; ++k) makeKnob(k);
-  makeFader('input', 12, 0);
-  makeFader('output', 0, -6);
+  makeFader('input', 0, -20, 0, 24);          // a phone's microphone needs raising more than lowering
+  makeFader('output', -6, -40, -12, 0);
   makeSchemes();
   useScheme(Math.max(0, schemes.findIndex((s) => s.name === keep.get('scheme', ''))));
   addEventListener('resize', layout);
@@ -739,8 +742,8 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=510972896').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=510972896').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=3415050077').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=3415050077').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));

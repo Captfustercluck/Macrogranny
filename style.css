@@ -104,6 +104,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 .sheet ol { padding-left: 22px; } .sheet li { margin: 5px 0; }
 .sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; } .sheet dd { margin: 0; }
 .inline { margin-left: 12px; }
+.tick { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; }
+.tick input { width: 24px; height: 24px; margin: 0; accent-color: var(--button); }
 #schemes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 #schemes button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 8px; min-height: 40px; }
 #schemes button[aria-pressed=true] { border: 2px solid var(--ink); padding: 5px 7px; }

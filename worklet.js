@@ -1,6 +1,6 @@
 // The browser's audio thread: runs the instrument and passes files and news between it
 // and the page (app.js).
-import { start } from './wasm.js?v=510972896';
+import { start } from './wasm.js?v=3415050077';
 
 const PART = 131072;                        // bytes of a file copied per block, so that none is late
 const VIEW_EVERY = 4;                       // blocks
@@ -32,6 +32,7 @@ registerProcessor('macrogranny', class extends AudioWorkletProcessor {
     if (d.turn) x.mg_knob(d.turn[0], d.turn[1]);
     if (d.grip) x.mg_grip(d.grip[0], d.grip[1]);
     if (d.scale !== undefined) x.mg_scale(d.scale);
+    if (d.tape !== undefined) x.mg_tape(d.tape ? 1 : 0);
     if (d.channel !== undefined) x.mg_channel(d.channel);
     if (d.levels) x.mg_levels(d.levels[0], d.levels[1]);
     if (d.midi) x.mg_midi(d.midi[0], d.midi[1] || 0, d.midi[2] || 0);
