@@ -109,3 +109,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 #toast { position: absolute; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 56px); transform: translateX(-50%); width: max-content; max-width: min(420px, calc(100% - 32px)); background: #000; color: #fff; border: 1px solid #4a4f58; border-radius: 8px; padding: 10px 14px; font-size: 14px; text-align: center; pointer-events: none; }
 @media (hover: none) { .computer, .hint:not(.job) { display: none; } }
 @media (prefers-reduced-motion: reduce) { #cover { transition: none; } }
+#setHere { margin-top: 14px; }
+#setHere .inline { margin-left: 0; }
+#fresh { margin-top: 8px; }
+#cover a, .sheet a { color: inherit; text-underline-offset: 3px; }

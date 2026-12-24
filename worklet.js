@@ -1,6 +1,6 @@
 // The browser's audio thread: runs the instrument and passes files and news between it
 // and the page (app.js).
-import { start } from './wasm.js?v=4055457502';
+import { start } from './wasm.js?v=2966881318';
 
 const PART = 131072;                        // bytes of a file copied per block, so that none is late
 const VIEW_EVERY = 4;                       // blocks
@@ -8,7 +8,7 @@ const VIEW_EVERY = 4;                       // blocks
 registerProcessor('macrogranny', class extends AudioWorkletProcessor {
   constructor(options) {
     super();
-    const { wasm, samples, files } = options.processorOptions;
+    const { wasm, samples, files, open } = options.processorOptions;
     const m = this.m = start(new WebAssembly.Module(wasm), () => currentTime + 1);
     const x = this.x = m.x;
     this.queue = [];
@@ -20,7 +20,7 @@ registerProcessor('macrogranny', class extends AudioWorkletProcessor {
       else if (f.from) { this.name(f.from); x.mg_file_from(); this.name(f.name); x.mg_file_from(); }
       else { this.name(f.name); x.mg_file_removed(); }
     }
-    x.mg_open(1);                           // before the first block, so that nothing else is ever shown
+    x.mg_open(...open);                        // before the first block, so that nothing else is ever shown
     this.port.onmessage = (e) => this.message(e.data);
   }
 
@@ -35,6 +35,7 @@ registerProcessor('macrogranny', class extends AudioWorkletProcessor {
     if (d.channel !== undefined) x.mg_channel(d.channel);
     if (d.levels) x.mg_levels(d.levels[0], d.levels[1]);
     if (d.midi) x.mg_midi(d.midi[0], d.midi[1] || 0, d.midi[2] || 0);
+    if (d.stop) this.stopped = true;        // another set of sounds takes over
     if (d.file) this.queue.push({ name: d.file, bytes: new Uint8Array(d.bytes), done: 0, to: 0 });
   }
 

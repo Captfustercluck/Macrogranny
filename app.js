@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=4055457502';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=4055457502';
+import { start } from './wasm.js?v=2966881318';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=2966881318';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -36,10 +36,12 @@ const send = (d) => { if (node) node.port.postMessage(d); };
 
 // ---- files ----
 
-let card = { samples: {}, files: {} };
-const mine = new Map();                      // name -> {bytes} | {from} | {}: changed here, also in the database
-const loading = new Map();                   // name on the server -> {part, promise}
-const cache = new Map();                     // name on the server -> bytes, the latest last
+// The sound sets: {name, dir, samples: {name: size}, files: {preset: base64}} from card.json,
+// and here `mine`: name -> {bytes} | {from} | {}: what was changed here, also in the database.
+let sets = [], card = null;                  // card: the set in use
+const keyOf = (set, name) => set.dir + '/' + name;
+const loading = new Map();                   // key on the server -> {part, promise}
+const cache = new Map();                     // key on the server -> bytes, the latest last
 const CACHE_BYTES = 24e6;
 let database = null;
 
@@ -54,28 +56,36 @@ const openDatabase = () => new Promise((done) => {
 const kept = () => new Promise((done) => {
   if (!database) { done(); return; }
   const r = database.transaction('files').objectStore('files').openCursor();
-  r.onsuccess = () => { const c = r.result; if (!c) { done(); return; } mine.set(c.key, c.value); c.continue(); };
+  r.onsuccess = () => { 
+    const c = r.result;
+    if (!c) { done(); return; }
+    // Without a folder: from before there was more than one set.
+    const at = c.key.lastIndexOf('/'), name = c.key.slice(at + 1), set = sets.find((s) => s.dir === (at < 0 ? 'microgranny-2.5' : c.key.slice(0, at)));
+    if (set && (at >= 0 || !set.mine.has(name))) set.mine.set(name, c.value);
+    c.continue();
+  };
   r.onerror = () => done();
 });
 let full = false, persisted = false;
-function keepFile(name, value) {
-  mine.set(name, value);
+function keepFile(set, name, value) {
+  set.mine.set(name, value);
   if (!database) return;
   if (value.bytes && !persisted) { persisted = true; navigator.storage?.persist?.().catch(() => {}); }
   const t = database.transaction('files', 'readwrite');
-  t.objectStore('files').put(value, name);
+  t.objectStore('files').put(value, keyOf(set, name));
   t.onabort = t.onerror = () => { if (!full) say('The browser has no room left: new recordings and presets are lost when you close this page.', 9000); full = true; };
 }
 
 // From the server, with news of how far it is. Tries again by itself.
-function bring(name) {
-  if (cache.has(name)) { const b = cache.get(name); cache.delete(name); cache.set(name, b); return Promise.resolve(b); }
-  if (loading.has(name)) return loading.get(name).promise;
+function bring(set, name) {
+  const key = keyOf(set, name);
+  if (cache.has(key)) { const b = cache.get(key); cache.delete(key); cache.set(key, b); return Promise.resolve(b); }
+  if (loading.has(key)) return loading.get(key).promise;
   const job = { part: 0 };
   const once = async () => {
-    const r = await fetch('card/' + name);
+    const r = await fetch('card/' + key);
     if (!r.ok) throw new Error(name + ': ' + r.status);
-    const size = card.samples[name] || 0;
+    const size = set.samples[name] || 0;
     if (!r.body || !size) return new Uint8Array(await r.arrayBuffer());
     const all = new Uint8Array(size), from = r.body.getReader();
     let at = 0;
@@ -94,10 +104,10 @@ function bring(name) {
     for (let wait = 1000; ; wait = Math.min(wait * 2, 15000)) {
       try {
         const b = await once();
-        cache.set(name, b);
+        cache.set(key, b);
         let total = 0;
         for (const x of cache.values()) total += x.length;
-        for (const [n, x] of cache) { if (total <= CACHE_BYTES || n === name) break; cache.delete(n); total -= x.length; }
+        for (const [n, x] of cache) { if (total <= CACHE_BYTES || n === key) break; cache.delete(n); total -= x.length; }
         return b;
       } catch (e) {
         console.warn(e);
@@ -107,8 +117,8 @@ function bring(name) {
       }
     }
   })();
-  job.promise.finally(() => loading.delete(name));
-  loading.set(name, job);
+  job.promise.finally(() => loading.delete(key));
+  loading.set(key, job);
   return job.promise;
 }
 
@@ -118,12 +128,12 @@ let face = null, viewAt = 0, shown = null, waveName = '', waveOf = null, whole =
 
 // Keeps the outline that of the selected sound's sample.
 function followSample(two) {
-  const name = two + '.WAV', own = mine.get(name);
+  const name = two + '.WAV', own = card.mine.get(name);
   const server = own ? own.from : card.samples[name] !== undefined ? name : undefined;      // its name there
-  const bytes = own && own.bytes ? new Uint8Array(own.bytes) : server && cache.get(server);
-  const source = own && own.bytes ? own : bytes ? 'have ' + server : 'wait for ' + server;  // a new recording is another object
-  if (waveName === two && (waveOf === source || waveOf === 'have ' + server)) return;
-  if (!bytes && server) bring(server);
+  const bytes = own && own.bytes ? new Uint8Array(own.bytes) : server && cache.get(keyOf(card, server));
+  const source = own && own.bytes ? own : (bytes ? 'have ' : 'wait for ') + keyOf(card, server || '');  // a new recording is another object
+  if (waveName === two && (waveOf === source || waveOf === 'have ' + keyOf(card, server || ''))) return;
+  if (!bytes && server) bring(card, server);
   waveName = two;
   waveOf = source;
   const n = bytes ? bytes.length : 0, to = face.x.face_file(n);
@@ -131,7 +141,7 @@ function followSample(two) {
   face.x.face_wave(two.charCodeAt(0), two.charCodeAt(1));
 }
 function progressOf(two) {
-  const own = mine.get(two + '.WAV'), job = loading.get(own ? own.from : two + '.WAV');
+  const own = card.mine.get(two + '.WAV'), job = loading.get(keyOf(card, own ? own.from : two + '.WAV'));
   return job ? job.part : -1;
 }
 
@@ -507,6 +517,7 @@ function layout() {
     // In the order of the unit's own rows where there is one row only.
     if (kind === 'wide') $('panel').insertBefore($('desk'), $('knobs')); else $('deskHere').replaceChildren(Object.assign(el('h3'), { textContent: 'Levels' }), $('desk'));
     if (kind === 'wide') $('deskHere').replaceChildren();
+    if (kind === 'wide') $('openHelp').before($('setBox')); else $('setHere').append($('setBox'));
   }
   const [g, bw, bh] = fit($('board')), a = $('functions').getBoundingClientRect(), b = $('bigs').getBoundingClientRect();
   drawBoard(g, bw, bh, kind === 'wide' ? { top: a.top, height: b.bottom - a.top } : null, look.ground);
@@ -558,6 +569,38 @@ for (const s of document.querySelectorAll('.sheet')) {
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const id of ['menu', 'help']) if (!$(id).hidden) showSheet(id, false); });
 $('scale').onchange = () => { send({ scale: +$('scale').value }); $('scale').blur(); };
+
+// Everything made here as a zip, in the folders of ~/Music/Macrogranny on a computer.
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; ++k) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n; });
+function zip(files) {                        // [path, Uint8Array], not compressed
+  const parts = [], list = [], now = new Date(), day = (now.getFullYear() - 1980) << 9 | (now.getMonth() + 1) << 5 | now.getDate(), clock = now.getHours() << 11 | now.getMinutes() << 5;
+  let at = 0;
+  const head = (words) => { const b = new DataView(new ArrayBuffer(words.reduce((n, [size]) => n + size, 0))); let i = 0; for (const [size, v] of words) { if (size === 4) b.setUint32(i, v, true); else b.setUint16(i, v, true); i += size; } return new Uint8Array(b.buffer); };
+  for (const [path, bytes] of files) {
+    const name = new TextEncoder().encode(path);
+    let crc = -1;
+    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+    const same = [[2, 20], [2, 0x800], [2, 0], [2, clock], [2, day], [4, ~crc >>> 0], [4, bytes.length], [4, bytes.length], [2, name.length], [2, 0]];
+    parts.push(head([[4, 0x04034b50], ...same]), name, bytes);
+    list.push(head([[4, 0x02014b50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), name);
+    at += 30 + name.length + bytes.length;
+  }
+  const size = list.reduce((n, b) => n + b.length, 0);
+  return new Blob([...parts, ...list, head([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, size], [4, at], [2, 0]])], { type: 'application/zip' });
+}
+$('download').onclick = async () => {
+  const files = [];
+  for (const s of sets) for (const [name, v] of s.mine) if (v.bytes) files.push([`Macrogranny/${s.name}/${/^[0-9]/.test(name) ? 'Recordings/' : ''}${name}`, new Uint8Array(v.bytes)]);
+  if (!files.length) { say('Nothing here yet: record a sound or save a preset first.'); return; }
+  const file = new File([zip(files)], 'Macrogranny.zip', { type: 'application/zip' });
+  // Opened from an iPhone's Home Screen a page cannot download, but it can share.
+  if ((navigator.standalone || matchMedia('(display-mode: standalone)').matches) && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* closed */ } return; }
+  const a = el('a'), url = URL.createObjectURL(file);
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+};
 $('fresh').onclick = () => {
   if (!confirm('Erase every preset you saved and every sound you recorded here? This cannot be undone.')) return;
   if (database) database.close();
@@ -585,6 +628,44 @@ function samplesOf(b) {
 }
 const decode = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+// The current set, in an instrument of its own on the audio thread.
+function startSet(wasm, open) {
+  const set = card, files = new Map(Object.entries(set.files).map(([name, b]) => [name, { name, bytes: decode(b).buffer }]));
+  for (const [name, v] of set.mine) files.set(name, { name, ...v });
+  const out = new GainNode(context), n = new AudioWorkletNode(context, 'macrogranny', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { wasm, samples: Object.keys(set.samples), files: [...files.values()], open } });
+  n.onprocessorerror = () => { if (n === node) say('The sound has stopped. Reload the page to go on.', 60000); };
+  n.port.onmessage = ({ data: d }) => {
+    if (d.changed) keepFile(set, d.changed, d.bytes ? { bytes: d.bytes } : d.from ? { from: d.from } : {});
+    if (n !== node) return;
+    if (d.view) news = d.view;
+    if (d.want) bring(set, d.want).then((b) => { if (n !== node) return; const copy = b.slice().buffer; n.port.postMessage({ file: d.want, bytes: copy }, [copy]); });
+    if (d.error) { console.error(d.error); say('The sound has stopped. Reload the page to go on.', 60000); }
+  };
+  n.connect(out).connect(context.destination);
+  const before = node;
+  if (before) {                              // fades, then goes
+    if (source) { source.disconnect(); source.connect(n); }
+    before.out.gain.setTargetAtTime(0, context.currentTime, 0.015);
+    setTimeout(() => { before.port.postMessage({ stop: 1 }); before.disconnect(); before.out.disconnect(); }, 120);
+  }
+  n.out = out;
+  node = n;
+  sent = -1;
+  sendButtons();
+  sendLevels();
+  send({ channel: +$('channel').value });
+}
+
+// Another set, at the same bank and preset number.
+function useSet(wasm, set) {
+  if (set === card) return;
+  if (shown && shown.record) { say('Finish the recording first.'); $('sets').value = card.dir; return; }
+  card = set;
+  keep.set('set', set.dir);
+  releaseAll();
+  startSet(wasm, shown ? [0, shown.bank, shown.number] : [0, 0, 1]);
+}
+
 async function switchOn(wasm) {
   // In the tap itself: a phone allows sound only then. "playback" also plays with the
   // iPhone's silent switch on.
@@ -592,20 +673,8 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=4055457502');
-  const files = new Map(Object.entries(card.files).map(([name, b]) => [name, { name, bytes: decode(b).buffer }]));
-  for (const [name, v] of mine) files.set(name, { name, ...v });
-  node = new AudioWorkletNode(context, 'macrogranny', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { wasm, samples: Object.keys(card.samples), files: [...files.values()] } });
-  node.onprocessorerror = () => say('The sound has stopped. Reload the page to go on.', 60000);
-  node.port.onmessage = ({ data: d }) => {
-    if (d.view) news = d.view;
-    if (d.want) bring(d.want).then((b) => { const copy = b.slice().buffer; node.port.postMessage({ file: d.want, bytes: copy }, [copy]); });
-    if (d.changed) keepFile(d.changed, d.bytes ? { bytes: d.bytes } : d.from ? { from: d.from } : {});
-    if (d.error) { console.error(d.error); say('The sound has stopped. Reload the page to go on.', 60000); }
-  };
-  node.connect(context.destination);
-  sendLevels();
-  send({ channel: +$('channel').value });
+  await context.audioWorklet.addModule('worklet.js?v=2966881318');
+  startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
   setTimeout(() => { $('cover').hidden = true; }, 350);
@@ -624,22 +693,30 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=4055457502').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=4055457502').then((r) => r.json()).then((c) => { card = c; }),
-    openDatabase().then((d) => { database = d; return kept(); }),
+    get('macrogranny.wasm?v=2966881318').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=2966881318').then((r) => r.json()).then((c) => {
+      sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
+      card = sets.find((s) => s.dir === keep.get('set', '')) || sets[0];
+      $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));
+      $('sets').value = card.dir;
+      $('setBox').hidden = sets.length < 2;
+    }),
+    openDatabase().then((d) => { database = d; }),
   ]);
+  await kept();
+  $('sets').onchange = () => { useSet(wasm, sets.find((s) => s.dir === $('sets').value)); $('sets').blur(); };
   face = start(await WebAssembly.compile(wasm), () => performance.now() / 1000);
   for (let i = 0, s; (s = face.read(face.x.face_scale(i))); ++i) $('scale').append(new Option(s[0].toUpperCase() + s.slice(1), i));
 
   // What the first preset plays, so that it starts complete.
-  const p01 = mine.get('P01.TXT')?.bytes, first = [...samplesOf(p01 ? new Uint8Array(p01) : decode(card.files['P01.TXT']))].filter((n) => !mine.has(n) && card.samples[n] !== undefined);
+  const mine = card.mine, p01 = mine.get('P01.TXT')?.bytes, first = [...samplesOf(p01 ? new Uint8Array(p01) : decode(card.files['P01.TXT']))].filter((n) => !mine.has(n) && card.samples[n] !== undefined);
   if (card.samples['ZZ.WAV'] !== undefined) first.push('ZZ.WAV');
   const total = first.reduce((s, n) => s + card.samples[n], 0);
   const tick = setInterval(() => {
-    const done = first.reduce((s, n) => s + card.samples[n] * (cache.has(n) ? 1 : loading.get(n)?.part || 0), 0);
+    const done = first.reduce((s, n) => s + card.samples[n] * (cache.has(keyOf(card, n)) ? 1 : loading.get(keyOf(card, n))?.part || 0), 0);
     button.textContent = `Loading ${Math.round(done / total * 100)}%`;
   }, 100);
-  await Promise.all(first.map(bring));
+  await Promise.all(first.map((n) => bring(card, n)));
   clearInterval(tick);
   button.textContent = 'Switch on';
   button.disabled = false;
