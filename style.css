@@ -15,7 +15,10 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 #bar { grid-area: bar; display: flex; align-items: center; gap: 8px; }
 #bar h1 { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; margin: 0 auto 0 0; }
 #bar h1, #status, .knob .name, .knob .value { background: var(--ground); box-shadow: 0 0 7px 5px var(--ground); border-radius: 6px; }
-#display { grid-area: display; width: 100%; height: 100%; display: block; border-radius: 8px; background: #000; touch-action: none; }
+/* A canvas is never a grid or flex item itself: Safari would size it by its bitmap, and
+   fit() the bitmap by its size, so it would grow. It fills a box that has the size. */
+#screen { grid-area: display; position: relative; min-height: 0; min-width: 0; border-radius: 8px; background: #000; overflow: hidden; }
+#display { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #desk { grid-area: desk; }
 #knobs { grid-area: knobs; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 4px; }
 #functions { grid-area: functions; display: grid; gap: var(--gap); }
@@ -75,7 +78,8 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 /* ---- levels ---- */
 #desk { display: flex; justify-content: space-around; background: var(--desk); border-radius: 8px; padding: 8px 4px; }
 .fader { display: flex; flex-direction: column; align-items: center; width: 64px; touch-action: none; cursor: ns-resize; }
-.fader canvas { flex: 1; min-height: 0; width: 64px; }
+.fader .track { flex: 1 1 0; min-height: 0; width: 64px; position: relative; }
+.fader canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fader span { font-size: 13px; }
 .sheet #desk { height: 260px; width: 180px; display: flex; }
 

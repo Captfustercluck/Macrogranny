@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=1349136011';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=1349136011';
+import { start } from './wasm.js?v=638060510';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=638060510';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -268,7 +268,7 @@ function drawKnob(v, at, used, lit) {
 // A mixing desk's fader in dB, as on the app; the lowest setting is silence.
 const faders = {};
 function makeFader(name, most, first) {
-  const e = el('div', 'fader', $('desk')), title = el('span', '', e), canvas = el('canvas', '', e), text = el('span', '', e), LEAST = -40;
+  const e = el('div', 'fader', $('desk')), title = el('span', '', e), canvas = el('canvas', '', el('div', 'track', e)), text = el('span', '', e), LEAST = -40;
   const skew = Math.log(0.5) / Math.log((-12 - LEAST) / (most - LEAST)), f = { value: keep.get(name, first) };
   const place = (dB) => ((dB - LEAST) / (most - LEAST)) ** skew, back = (p) => LEAST + (most - LEAST) * Math.min(1, Math.max(0, p)) ** (1 / skew);
   title.textContent = name.toUpperCase();
@@ -445,7 +445,7 @@ function frame() {
     if (key === v.was) return;
     v.was = key;
     v.name.textContent = s.name || '-';
-    v.value.textContent = s.value || '\u00a0';
+    v.value.textContent = s.value.replace(/ semitones$/, ' st') || '\u00a0';     // only phones show it here
     drawKnob(v, s.at, !!s.name, s.lit);
   });
   drawDisplay(f);
@@ -631,6 +631,20 @@ $('download').onclick = async () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 };
+
+// An iPhone gives no page the whole screen, but one opened from the Home Screen has it.
+const wholeScreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
+  const page = document.documentElement, b = $('fullScreen');
+  b.hidden = false;
+  b.onclick = async () => {
+    try {
+      if (wholeScreen()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { showSheet('menu', false); await (page.requestFullscreen || page.webkitRequestFullscreen).call(page); }
+    } catch (e) { console.warn(e); say('This browser did not allow full screen.'); }
+  };
+  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, () => { b.textContent = wholeScreen() ? 'Leave full screen' : 'Full screen'; layout(); });
+} else if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) $('fullHint').hidden = false;
 $('fresh').onclick = () => {
   if (!confirm('Erase every preset you saved and every sound you recorded here? This cannot be undone.')) return;
   if (database) database.close();
@@ -703,7 +717,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=1349136011');
+  await context.audioWorklet.addModule('worklet.js?v=638060510');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -723,8 +737,8 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=1349136011').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=1349136011').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=638060510').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=638060510').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));

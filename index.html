@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=1349136011">
+<link rel="stylesheet" href="style.css?v=638060510">
 </head>
 <body class="wide">
 <canvas id="board" aria-hidden="true"></canvas>
@@ -25,7 +25,7 @@
     <button type="button" id="openHelp">How to play</button>
     <button type="button" id="openMenu">Settings</button>
   </header>
-  <canvas id="display" role="img" aria-label="Display"></canvas>
+  <div id="screen"><canvas id="display" role="img" aria-label="Display"></canvas></div>
   <div id="desk"></div>
   <div id="knobs"></div>
   <div id="functions"></div>
@@ -51,6 +51,8 @@
     <h2>Settings</h2>
     <button type="button" id="menuHelp">How to play</button>
     <button type="button" data-status hidden>What works so far</button>
+    <button type="button" id="fullScreen" hidden>Full screen</button>
+    <p class="small" id="fullHint" hidden>For full screen on an iPhone: Share, then Add to Home Screen, and open Macrogranny from its icon.</p>
     <div id="setHere"></div>
     <h3>Colours</h3>
     <div id="schemes"></div>
@@ -112,6 +114,6 @@
   </div>
 </section>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=1349136011"></script>
+<script type="module" src="app.js?v=638060510"></script>
 </body>
 </html>
