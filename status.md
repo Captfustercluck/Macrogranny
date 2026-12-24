@@ -8,6 +8,7 @@ Updated 24 December 2026
 - Filter, distortion, chorus and three kinds of delay
 - 60 presets, and saving your own in the browser
 - Resampling: recording what Macrogranny is playing
+- Recording with the microphone, on an iPhone
 - This page in Chrome on a computer
 - This page on an iPhone, in Brave and from the Home Screen
 - The Mac app, and the VST3 plug-in in Bitwig
@@ -15,7 +16,6 @@ Updated 24 December 2026
 ## Not tested yet
 - iPad and Android
 - Safari and Firefox on a computer
-- Recording with a real microphone on this page
 - MIDI keyboards on this page
 - Skip silence, a new setting for random shift: tested, but not judged by ear
 - The VST3 plug-in in programs other than Bitwig
