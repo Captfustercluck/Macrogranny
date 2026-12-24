@@ -1,6 +1,6 @@
 // The browser's audio thread: runs the instrument and passes files and news between it
 // and the page (app.js).
-import { start } from './wasm.js?v=2966881318';
+import { start } from './wasm.js?v=2059394692';
 
 const PART = 131072;                        // bytes of a file copied per block, so that none is late
 const VIEW_EVERY = 4;                       // blocks
