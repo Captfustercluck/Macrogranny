@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Macrogranny</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Six granular sampler voices with effects, to play in the browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a4128">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Macrogranny">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4055457502">
+</head>
+<body class="wide">
+<canvas id="board" aria-hidden="true"></canvas>
+<main id="panel" inert>
+  <header id="bar">
+    <h1>Macrogranny</h1>
+    <button type="button" id="openHelp">How to play</button>
+    <button type="button" id="openMenu">Settings</button>
+  </header>
+  <canvas id="display" role="img" aria-label="Display"></canvas>
+  <div id="desk"></div>
+  <div id="knobs"></div>
+  <div id="functions"></div>
+  <div id="bigs"></div>
+  <p id="status"></p>
+</main>
+
+<div id="cover">
+  <div class="box">
+    <img src="icon.svg" alt="" width="96" height="96">
+    <h2>Macrogranny</h2>
+    <p>A six-voice granular sampler with effects, based on the Bastl Instruments microGranny 2.</p>
+    <button type="button" id="on" disabled>Loading</button>
+    <p class="small" id="note">Turn your sound up. Headphones are best on a phone.</p>
+    <p class="small">An independent project, not made or endorsed by Bastl Instruments.</p>
+  </div>
+</div>
+
+<section class="sheet" id="menu" hidden aria-label="Settings">
+  <div class="page">
+    <button type="button" class="close">Done</button>
+    <h2>Settings</h2>
+    <button type="button" id="menuHelp">How to play</button>
+    <h3>Colours</h3>
+    <div id="schemes"></div>
+    <div id="deskHere"></div>
+    <h3><label for="scale">Rate scale</label></h3>
+    <select id="scale"></select>
+    <p class="small" id="scaleNote"></p>
+    <div id="midi" hidden>
+      <h3>MIDI keyboard</h3>
+      <button type="button" id="midiOn">Connect</button>
+      <label class="inline">Channel <select id="channel"></select></label>
+      <p class="small" id="midiNote"></p>
+    </div>
+    <h3>Saved work</h3>
+    <p class="small">Presets you save and sounds you record stay in this browser, on this device. On an iPhone or iPad, first add this page to the Home Screen and play it from there: Safari erases what a page has saved after about a week without a visit.</p>
+    <button type="button" id="fresh">Erase my presets and recordings</button>
+    <h3>About</h3>
+    <p class="small">Macrogranny is an independent project that gives the microGranny 2 six voices, true reverse and effects. It is not made or endorsed by Bastl Instruments. The sounds and presets come from the sample card of the microGranny.</p>
+  </div>
+</section>
+
+<section class="sheet" id="help" hidden aria-label="How to play">
+  <div class="page">
+    <button type="button" class="close">Done</button>
+    <h2>How to play</h2>
+    <h3>Start here</h3>
+    <ol>
+      <li>Hold down <b>1</b> to <b>6</b>. Each plays its own sound.</li>
+      <li>Keep one going: hold <b>HOLD</b> and tap its number. The same again lets go of it.</li>
+      <li>Drag a knob up or down to turn it.</li>
+      <li>Tap <b>PAGE</b> for the next set of knobs. There are six, each with its own colour.</li>
+    </ol>
+    <h3>Try the grains</h3>
+    <p>Keep a sound going and tap PAGE until the display says <b>grains</b>. Turn up <b>grain length</b>, then move <b>shift speed</b>: right goes through the sample forwards, left plays it backwards, the middle stands still.</p>
+    <h3>More</h3>
+    <dl>
+      <dt>UP, DOWN</dt><dd>Another sample for the selected sound. Hold to jump by first letter.</dd>
+      <dt>PAGE + number</dt><dd>Load a preset.</dd>
+      <dt>PAGE + UP or DOWN</dt><dd>Change the bank of presets.</dd>
+      <dt>PAGE + REC</dt><dd>Save the preset.</dd>
+      <dt>FN + number</dt><dd>Switches: tuned, legato, repeat, sync, random shift. 6 randomizes the sound.</dd>
+      <dt>REC, number, REC</dt><dd>Record with the microphone. REC again stops.</dd>
+      <dt>HOLD + REC</dt><dd>Record what Macrogranny itself is playing.</dd>
+    </dl>
+    <p>Hold PAGE, FN or HOLD and the buttons say what they do.</p>
+    <div class="computer">
+      <h3>On a computer</h3>
+      <p>Keys <b>1</b> to <b>6</b> play. <b>Z</b> is PAGE, <b>X</b> is FN, <b>C</b> or <b>Option</b> is HOLD, <b>V</b> is REC, and the arrows are UP and DOWN. Right-click a number to hold its sound. Right-click PAGE, FN or HOLD to keep it down for the next click.</p>
+    </div>
+  </div>
+</section>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js?v=4055457502"></script>
+</body>
+</html>
