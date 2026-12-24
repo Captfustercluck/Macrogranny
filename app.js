@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=638060510';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=638060510';
+import { start } from './wasm.js?v=4082286577';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=4082286577';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -508,7 +508,8 @@ $('channel').onchange = () => { keep.set('channel', +$('channel').value); send({
 
 let laidOut = '';
 function layout() {
-  const w = innerWidth, h = innerHeight, kind = w >= 700 && h >= 560 ? 'wide' : w > h ? 'flat' : 'tall';
+  // The panel's own size: innerWidth and innerHeight can be the old ones after a turn on iOS.
+  const { width: w, height: h } = $('panel').getBoundingClientRect(), kind = w >= 700 && h >= 560 ? 'wide' : w > h ? 'flat' : 'tall';
   dots = Math.min(3, devicePixelRatio || 1);
   if (kind !== laidOut) {
     laidOut = kind;
@@ -717,7 +718,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=638060510');
+  await context.audioWorklet.addModule('worklet.js?v=4082286577');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -733,12 +734,13 @@ async function load() {
   makeSchemes();
   useScheme(Math.max(0, schemes.findIndex((s) => s.name === keep.get('scheme', ''))));
   addEventListener('resize', layout);
+  addEventListener('orientationchange', () => { for (const ms of [100, 400, 1000]) setTimeout(layout, ms); });
   if (window.ResizeObserver) new ResizeObserver(layout).observe($('panel'));
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=638060510').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=638060510').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=4082286577').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=4082286577').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));
