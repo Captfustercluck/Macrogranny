@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=2655349394';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=2655349394';
+import { start } from './wasm.js?v=3344855158';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=3344855158';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -718,7 +718,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=2655349394');
+  await context.audioWorklet.addModule('worklet.js?v=3344855158');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -739,8 +739,8 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=2655349394').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=2655349394').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=3344855158').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=3344855158').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));
