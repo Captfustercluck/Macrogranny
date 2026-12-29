@@ -1,8 +1,8 @@
 // The page: draws the panel, takes touches, mouse and keys, and brings the files.
 // The sound comes from worklet.js, on the browser's audio thread; Face.cpp, in a second
 // copy of the module here, says what to show. How the parts fit: web/README.md.
-import { start } from './wasm.js?v=3415050077';
-import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=3415050077';
+import { start } from './wasm.js?v=45974196';
+import { schemes, css, mix, hex, ink, readable, drawBoard } from './look.js?v=45974196';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, name, parent) => { const e = document.createElement(tag); if (name) e.className = name; if (parent) parent.append(e); return e; };
@@ -11,7 +11,7 @@ const keep = { get(k, d) { try { const v = localStorage.getItem(k); return v ===
 // The display and the lights keep their own colours.
 const BACK = '#23262b', EDGE = '#4a4f58', TEXT = '#e6e8eb', DIM = '#9aa1ab', LED = '#ff5a4d', WAVE = '#dcc59a', NEXT = '#2e8cff', HEAD = '#ff261c';
 const LIGHT = { page: hex(0x5cb8ff), fn: hex(0xffb13d), hold: hex(0x5fdc8c), led: hex(0xff5a4d) };
-const PAGES = [EDGE, '#6f9bff', LED, '#ff7ae6', '#5fe07a', '#55e0e8', '#ffe05a', '#f4f5f7'];        // bits: blue, red, green
+const PAGES = [EDGE, '#5fe07a', LED, '#ffe05a', '#6f9bff', '#55e0e8', '#ff7ae6', '#f4f5f7'];        // bits: green, red, blue
 
 // Index = panel::Button.
 const BUTTONS = [['1', '1'], ['HOLD', 'C or option'], ['REC', 'V'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['PAGE', 'Z'], ['DOWN', 'down arrow'], ['UP', 'up arrow'], ['FN', 'X']];
@@ -239,7 +239,7 @@ function makeKnob(k) {
   e.addEventListener('wheel', (ev) => { ev.preventDefault(); send({ turn: [k, -ev.deltaY * (ev.deltaMode ? 12 : 0.5)] }); }, { passive: false });
   knobViews[k] = v;
 }
-function drawKnob(v, at, used, lit) {
+function drawKnob(v, at, used, lit, options) {
   const [g, w, h] = fit(v.canvas), size = Math.min(w, h) - 12, x = w / 2, y = h / 2;
   if (size < 10) return;
   const circle = (r, c) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = css(c); g.fill(); };
@@ -247,7 +247,12 @@ function drawKnob(v, at, used, lit) {
   g.lineCap = 'butt';
   circle(size / 2 + 6, look.knobs);
   arc(from, to, css(ink(look.knobs, 0.17)), 5);
-  if (used) {                                // the further up, the brighter
+  if (used && options > 1) {                 // a mark for each choice, the chosen one bright
+    for (let i = 0; i < options; i++) {
+      const mark = from + (to - from) * i / (options - 1), chosen = i === Math.round(at * (options - 1) / 1023);
+      arc(mark - 0.11, mark + 0.11, css(chosen ? (lit ? LIGHT.led : ink(look.knobs)) : ink(look.knobs, 0.4)), chosen ? 7 : 5);
+    }
+  } else if (used) {                         // the further up, the brighter
     const level = at / 1023, ring = lit ? LIGHT.led : ink(look.knobs, 0.62);
     arc(from, angle, css(ring, 0.28 * level * level), 11);
     arc(from, angle, css(mix(look.knobs, ring, 0.22 + 0.78 * level)), 5);
@@ -442,12 +447,12 @@ function frame() {
     v.hint.style.color = job ? readableHint : '';
   });
   knobViews.forEach((v, k) => {
-    const s = f.knobs[k], key = [s.name, s.at, s.lit, s.value, f.rgb].join();
+    const s = f.knobs[k], key = [s.name, s.at, s.options, s.lit, s.value, f.rgb].join();
     if (key === v.was) return;
     v.was = key;
     v.name.textContent = s.name || '-';
     v.value.textContent = s.value.replace(/ semitones$/, ' st') || '\u00a0';     // only phones show it here
-    drawKnob(v, s.at, !!s.name, s.lit);
+    drawKnob(v, s.at, !!s.name, s.lit, s.options);
   });
   drawDisplay(f);
   if ($('scale').value !== String(f.scale) && document.activeElement !== $('scale')) $('scale').value = f.scale;
@@ -721,7 +726,7 @@ async function switchOn(wasm) {
   context = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
   context.resume().catch(() => {});
   if (!context.audioWorklet) throw new Error('This browser is too old for Macrogranny.');
-  await context.audioWorklet.addModule('worklet.js?v=3415050077');
+  await context.audioWorklet.addModule('worklet.js?v=45974196');
   startSet(wasm, [1, 0, 1]);
   $('panel').inert = false;
   $('cover').classList.add('gone');
@@ -742,8 +747,8 @@ async function load() {
 
   const button = $('on'), get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url + ': ' + r.status); return r; };
   const [wasm] = await Promise.all([
-    get('macrogranny.wasm?v=3415050077').then((r) => r.arrayBuffer()),
-    get('card/card.json?v=3415050077').then((r) => r.json()).then((c) => {
+    get('macrogranny.wasm?v=45974196').then((r) => r.arrayBuffer()),
+    get('card/card.json?v=45974196').then((r) => r.json()).then((c) => {
       sets = c.sets.map((s) => ({ ...s, mine: new Map() }));
       card = sets.find((s) => s.dir === keep.get('set', '')) || sets.find((s) => s.dir === 'microgranny-2.5') || sets[0];
       $('sets').append(...sets.map((s) => new Option(s.name, s.dir)));
