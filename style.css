@@ -121,8 +121,14 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--ink); outl
 #on:disabled { opacity: .75; }
 .flat #cover img { display: none; }
 #toast { position: absolute; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 56px); transform: translateX(-50%); width: max-content; max-width: min(420px, calc(100% - 32px)); background: #000; color: #fff; border: 1px solid #4a4f58; border-radius: 8px; padding: 10px 14px; font-size: 14px; text-align: center; pointer-events: none; }
+/* the guide's lamps blink as the buttons do: BLINK_ON_MS and BLINK_SILENT_MS in src/config.h */
+.lamp { display: block; width: 34px; height: 10px; margin-top: 6px; border-radius: 5px; background: #23262b; border: 2px solid #111; }
+.lamp.on, .lamp.fast, .lamp.slow { background: #ff5a4d; }
+.lamp.fast { animation: lamp .3s steps(1) infinite; } .lamp.slow { animation: lamp 1.5s steps(1) infinite; }
+@keyframes lamp { 50% { background: #23262b; } }
+.pages dt i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 3px; border: 1px solid #111; vertical-align: -1px; }
 @media (hover: none) { .computer, .hint:not(.job) { display: none; } }
-@media (prefers-reduced-motion: reduce) { #cover { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #cover { transition: none; } .lamp.fast, .lamp.slow { animation: none; } }
 #setHere { margin-top: 14px; }
 #setHere .inline { margin-left: 0; }
 #fresh { margin-top: 8px; }

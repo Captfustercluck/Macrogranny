@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=3855765544">
+<link rel="stylesheet" href="style.css?v=2244918499">
 </head>
 <body class="wide">
 <canvas id="board" aria-hidden="true"></canvas>
@@ -85,27 +85,81 @@
     <h3>Start here</h3>
     <ol>
       <li>Hold down <b>1</b> to <b>6</b>. Each plays its own sound.</li>
-      <li>Keep one going: hold <b>HOLD</b> and tap its number. The same again lets go of it.</li>
-      <li>Drag a knob up or down to turn it.</li>
-      <li>Tap <b>PAGE</b> for the next set of knobs. There are six, each with its own colour.</li>
+      <li>Keep one going: hold <b>HOLD</b> and tap its number. The same again lets go of it. All six can go at once.</li>
+      <li>Drag a knob up or down. It changes the last sound you pressed.</li>
+      <li>Tap <b>PAGE</b> for the next set of knobs. Hold it for a moment to go back to the first.</li>
     </ol>
-    <h3>Try the grains</h3>
-    <p>Keep a sound going and tap PAGE until the display says <b>grains</b>. Turn up <b>grain length</b>, then move <b>shift speed</b>: right goes through the sample forwards, left plays it backwards, the middle stands still.</p>
-    <h3>More</h3>
-    <dl>
-      <dt>UP, DOWN</dt><dd>Another sample for the selected sound. Hold to jump by first letter.</dd>
-      <dt>PAGE + number</dt><dd>Load a preset.</dd>
-      <dt>PAGE + UP or DOWN</dt><dd>Change the bank of presets.</dd>
-      <dt>PAGE + REC</dt><dd>Save the preset.</dd>
-      <dt>FN + number</dt><dd>Switches: tuned, legato, repeat, sync, random shift. 6 randomizes the sound.</dd>
-      <dt>FN + shift speed</dt><dd>Skip silence, on the grains page: with random shift on, the higher it is, the more often a grain passes over the silent parts of a sample.</dd>
-      <dt>REC, number, REC</dt><dd>Record with the microphone. REC again stops.</dd>
-      <dt>HOLD + REC</dt><dd>Record what Macrogranny itself is playing.</dd>
+    <p>Two names with a + are pressed together: hold the first, tap the second. While you hold PAGE, FN or HOLD, the buttons say what they do.</p>
+
+    <h3>What the lights mean</h3>
+    <dl class="lights">
+      <dt><i class="lamp on"></i></dt><dd><b>Steady:</b> the sound is on: pressed, held or played by MIDI.</dd>
+      <dt><i class="lamp fast"></i></dt><dd><b>Fast blink:</b> on, and the one the knobs change.</dd>
+      <dt><i class="lamp slow"></i></dt><dd><b>Slow blink:</b> silent, but the one the knobs change.</dd>
+      <dt><i class="lamp"></i></dt><dd><b>Dark:</b> off, or only fading out.</dd>
     </dl>
-    <p>Hold PAGE, FN or HOLD and the buttons say what they do.</p>
+    <p>Numbers blink on the four effects pages only: filter, distortion, chorus and delay. On the first two pages, the display says which sound the knobs change. HOLD is lit while any sound is held. REC blinks when it is ready to record. While you hold FN, a lit number is a switch that is on.</p>
+
+    <h3>The six pages</h3>
+    <p>The bar at the left of the display has the page's colour.</p>
+    <dl class="pages">
+      <dt><i style="background:#5fe07a"></i>Playback</dt><dd>Rate is the pitch. Crush makes it rough. Attack and release fade the sound in and out.</dd>
+      <dt><i style="background:#6f9bff"></i>Grains</dt><dd>Grain length, shift speed, and the start and end of the part that plays.</dd>
+      <dt><i style="background:#ffe05a"></i>Filter</dt><dd>Type (off, low-pass, band-pass, high-pass), cutoff and resonance. Random makes every grain a little different, in cutoff, drive, delay mix and left to right.</dd>
+      <dt><i style="background:#ff7ae6"></i>Distortion</dt><dd>Type (off, tanh, wavefolder), drive, bias for a lopsided, thicker tone, and mix.</dd>
+      <dt><i style="background:#55e0e8"></i>Chorus</dt><dd>Depth, rate, mix, and feedback, which goes from flanger to a ringing tube. Off while mix is 0.</dd>
+      <dt><i style="background:#f4f5f7"></i>Delay</dt><dd>Type (feedback, ping-pong, tape), time, feedback and mix. Off while mix is 0.</dd>
+    </dl>
+    <p>Knobs that choose a type click from mark to mark. A knob's ring is red while something plays.</p>
+
+    <h3>Try the grains</h3>
+    <p>Keep a sound going and go to the <b>grains</b> page. Turn up <b>grain length</b>, then move <b>shift speed</b>: right goes through the sample forwards, left plays it backwards, the middle stands still. In the picture, red is what plays and the blue outline is the next grain. Tap the picture to see the whole sample.</p>
+
+    <h3>Change a sound</h3>
+    <dl>
+      <dt>UP, DOWN</dt><dd>Another sample. Hold to jump by first letter.</dd>
+      <dt>FN + UP</dt><dd>Copy the sound with all its settings. FN + DOWN pastes it onto another.</dd>
+      <dt>FN + 1</dt><dd>Tuned: rate moves in notes, not freely.</dd>
+      <dt>FN + 2</dt><dd>Legato: a new MIDI note changes the pitch without a restart. Needs tuned.</dd>
+      <dt>FN + 3</dt><dd>Repeat: starts over at the end.</dd>
+      <dt>FN + 4</dt><dd>Sync: grain length and end follow a MIDI clock, if there is one.</dd>
+      <dt>FN + 5</dt><dd>Random shift: each grain moves forwards or backwards by chance.</dd>
+      <dt>FN + 6</dt><dd>Randomize the sound. Effects stay as they are.</dd>
+      <dt>FN + HOLD</dt><dd>Loop a part while it plays: once marks the start, again the end, a third time stops it. FN + REC keeps the loop as start and end.</dd>
+      <dt>PAGE + HOLD</dt><dd>Freeze the delay, or release it.</dd>
+      <dt>HOLD</dt><dd>A short tap lets go of every sound, on the first two pages.</dd>
+    </dl>
+
+    <h3>Three knobs do more with FN</h3>
+    <dl>
+      <dt>Rate</dt><dd>The scale it steps through while tuned is on. Also in Settings.</dd>
+      <dt>Shift speed</dt><dd>Skip silence: with random shift on, the higher it is, the more often a grain passes over the silent parts.</dd>
+      <dt>Delay feedback</dt><dd>Smear: blurs the repeats into a wash.</dd>
+    </dl>
+
+    <h3>Presets</h3>
+    <dl>
+      <dt>PAGE + number</dt><dd>Load a preset. It stops all sounds and drops what you have not saved.</dd>
+      <dt>PAGE + UP, DOWN</dt><dd>Change the bank. Sounds play on until you load a preset from it.</dd>
+      <dt>PAGE + REC</dt><dd>Save the preset in this browser.</dd>
+    </dl>
+
+    <h3>Record</h3>
+    <dl>
+      <dt>REC, number, REC</dt><dd>Record with the microphone into that number. REC again stops.</dd>
+      <dt>HOLD + REC</dt><dd>The same, but it records what Macrogranny is playing, for up to 30 seconds. You can go on playing meanwhile.</dd>
+      <dt>FN + number</dt><dd>While it asks for a sound: bring back that number's last version, or the one before it.</dd>
+      <dt>PAGE</dt><dd>Leave without recording.</dd>
+    </dl>
+    <p>A recording takes the number's place in the preset, with new settings, and saves the preset.</p>
+
+    <div id="midiHelp" hidden>
+      <h3>MIDI keyboard</h3>
+      <p>Connect it in Settings. Keys play the last sound you pressed, up to three notes at once. With tuned on, notes 24 to 66 set the pitch, and middle C (60) is the sample's own. Notes 0 to 5 play the six sounds.</p>
+    </div>
     <div class="computer">
       <h3>On a computer</h3>
-      <p>Keys <b>1</b> to <b>6</b> play. <b>Z</b> is PAGE, <b>X</b> is FN, <b>C</b> or <b>Option</b> is HOLD, <b>V</b> is REC, and the arrows are UP and DOWN. Right-click a number to hold its sound. Right-click PAGE, FN or HOLD to keep it down for the next click.</p>
+      <p>Keys <b>1</b> to <b>6</b> play. <b>Z</b> is PAGE, <b>X</b> is FN, <b>C</b> or <b>Option</b> is HOLD, <b>V</b> is REC, and the arrows are UP and DOWN. Right-click a number to hold its sound. Right-click PAGE, FN or HOLD to keep it down for the next click. Hold Shift to turn a knob finely.</p>
     </div>
   </div>
 </section>
@@ -117,6 +171,6 @@
   </div>
 </section>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=3855765544"></script>
+<script type="module" src="app.js?v=2244918499"></script>
 </body>
 </html>
